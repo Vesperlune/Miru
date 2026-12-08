@@ -56,10 +56,11 @@ jobs:
             Copy-Item $_.FullName "release-artifacts/$($_.Name)"
           }
           Push-Location release-artifacts
-          Get-ChildItem -File | ForEach-Object {
-            $hash = (Get-FileHash $_.Name -Algorithm SHA256).Hash.ToLowerInvariant()
+          $lines = Get-ChildItem -File -Filter "*.exe" | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($_.Name)"
-          } | Out-File -FilePath "SHA256SUMS.txt" -Encoding utf8
+          }
+          $lines | Set-Content -Path "SHA256SUMS.txt" -Encoding utf8NoBOM
           Pop-Location
 
       - name: Publish GitHub Release
