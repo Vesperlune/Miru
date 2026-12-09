@@ -1,0 +1,61 @@
+{
+  "repo": "Vesperlune/Miru",
+  "created_date": "2026-12-08",
+  "updated_at": "2026-12-09T11:42:07Z",
+  "totals": {
+    "clones": 41,
+    "views": 29,
+    "release_downloads": 0,
+    "stars": 1,
+    "forks": 0,
+    "days_tracked": 2,
+    "first_date": "2026-12-08"
+  },
+  "daily": {
+    "2026-12-08": {
+      "clones": 41,
+      "unique_cloners": 21,
+      "views": 29,
+      "unique_visitors": 1,
+      "release_downloads": 0,
+      "stars": 0,
+      "forks": 0
+    },
+    "2026-12-09": {
+      "clones": 0,
+      "unique_cloners": 0,
+      "views": 0,
+      "unique_visitors": 0,
+      "release_downloads": 0,
+      "stars": 1,
+      "forks": 0
+    }
+  },
+  "referrers_14d": [
+    {
+      "referrer": "github.com",
+      "count": 4,
+      "uniques": 1
+    }
+  ],
+  "release_assets": [
+    {
+      "tag": "v0.1.0",
+      "name": "Miru-portable-x64.exe",
+      "downloads": 0,
+      "size_bytes": 5112832
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "Miru_0.1.0_x64-setup.exe",
+      "downloads": 0,
+      "size_bytes": 1865326
+    },
+    {
+      "tag": "v0.1.0",
+      "name": "SHA256SUMS.txt",
+      "downloads": 0,
+      "size_bytes": 181
+    }
+  ]
+}
