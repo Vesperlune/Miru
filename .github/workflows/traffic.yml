@@ -43,7 +43,7 @@ jobs:
 
       - name: Fetch GitHub traffic and merge history
         env:
-          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          TRAFFIC_TOKEN: ${{ secrets.TRACE_MIRU || secrets.TRAFFIC_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/collect_traffic.py --repo "${{ github.repository }}" --out-dir _traffic_branch
 
