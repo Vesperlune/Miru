@@ -14,6 +14,8 @@
     <img src="https://img.shields.io/badge/UI-SolidJS%20%2B%20Tailwind%20v4-2C4F7C?style=flat-square&logo=solid&logoColor=white" alt="SolidJS + Tailwind CSS v4" />
     <img src="https://img.shields.io/badge/Installer-1.77%20MB%20%7C%20Exe%204.91%20MB-2563EB?style=flat-square" alt="Compact Size" />
     <img src="https://img.shields.io/badge/Idle%20RAM-~1.5%20MB-16A34A?style=flat-square" alt="Minimal Idle RAM" />
+    <a href="https://github.com/Vesperlune/Miru/releases"><img src="https://img.shields.io/github/downloads/Vesperlune/Miru/total?style=flat-square&color=16A34A&label=Downloads" alt="Downloads" /></a>
+    <a href="https://github.com/Vesperlune/Miru/tree/traffic-data"><img src="https://img.shields.io/endpoint?style=flat-square&url=https://raw.githubusercontent.com/Vesperlune/Miru/traffic-data/badges/clones.json" alt="Git Clones" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-0F172A?style=flat-square" alt="MIT License" /></a>
   </p>
 

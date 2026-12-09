@@ -4,6 +4,7 @@ dist/
 src-tauri/target/
 src-tauri/gen/
 release-artifacts/
+_traffic_branch/
 
 # OS & Editor Artifacts
 .DS_Store

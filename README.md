@@ -14,6 +14,8 @@
     <img src="https://img.shields.io/badge/UI-SolidJS%20%2B%20Tailwind%20v4-2C4F7C?style=flat-square&logo=solid&logoColor=white" alt="SolidJS + Tailwind CSS v4" />
     <img src="https://img.shields.io/badge/Setup-1.77%20MB%20%7C%20Exe%204.91%20MB-2563EB?style=flat-square" alt="Tiny Binary" />
     <img src="https://img.shields.io/badge/Idle%20RAM-~1.5%20MB-16A34A?style=flat-square" alt="Low Idle RAM" />
+    <a href="https://github.com/Vesperlune/Miru/releases"><img src="https://img.shields.io/github/downloads/Vesperlune/Miru/total?style=flat-square&color=16A34A&label=Downloads" alt="Downloads" /></a>
+    <a href="https://github.com/Vesperlune/Miru/tree/traffic-data"><img src="https://img.shields.io/endpoint?style=flat-square&url=https://raw.githubusercontent.com/Vesperlune/Miru/traffic-data/badges/clones.json" alt="Git Clones" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-0F172A?style=flat-square" alt="MIT License" /></a>
   </p>
 
@@ -150,8 +152,9 @@ Release 构建完成后，可直接在命令行运行内置测试与性能基准
 
 ```text
 miru/
-├── .github/workflows/       # Windows CI 全量校验与 Tag 自动发布 NSIS Workflow
+├── .github/workflows/       # Windows CI 全量校验、Tag 发布与每日 Traffic 归档
 ├── docs/assets/             # README 演示 GIF 与多模式截图
+├── scripts/                 # 零依赖 Python 流量采集脚本（归档至 traffic-data 分支）
 ├── vite.config.ts           # Vite 单文件内联打包（消除冷启动多资源请求）
 ├── src/                     # SolidJS + TypeScript + Tailwind CSS v4 前端
 │   ├── App.tsx              # 零 IPC 首屏注水、检索调度与交互状态管理

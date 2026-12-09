@@ -1,0 +1,63 @@
+name: Collect Traffic Stats
+
+on:
+  schedule:
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: traffic-data
+  cancel-in-progress: false
+
+jobs:
+  collect-traffic:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Prepare traffic-data branch
+        shell: bash
+        env:
+          GH_PUSH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          REMOTE_URL="https://x-access-token:${GH_PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf _traffic_branch
+          if git ls-remote --exit-code --heads "$REMOTE_URL" traffic-data >/dev/null 2>&1; then
+            git clone --depth 1 --branch traffic-data --single-branch "$REMOTE_URL" _traffic_branch
+          else
+            git init -b traffic-data _traffic_branch
+            git -C _traffic_branch remote add origin "$REMOTE_URL"
+          fi
+
+      - name: Fetch GitHub traffic and merge history
+        env:
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/collect_traffic.py --repo "${{ github.repository }}" --out-dir _traffic_branch
+
+      - name: Commit and push updated traffic-data branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd _traffic_branch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if [ -n "$(git status --porcelain)" ]; then
+            git commit -m "chore(traffic): update stats $(date -u +%Y-%m-%d)"
+            git push origin HEAD:traffic-data
+          else
+            echo "No traffic changes to commit."
+          fi

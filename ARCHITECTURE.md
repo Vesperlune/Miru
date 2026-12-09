@@ -6,8 +6,9 @@ This document describes the module layout, memory lifecycle, NTFS indexing engin
 
 ```text
 miru/
-├── .github/workflows/          # Windows CI checks & tag-driven Release NSIS pipeline
+├── .github/workflows/          # Windows CI, tag Release NSIS pipeline & daily traffic stats
 ├── docs/assets/                # README showcase GIF & light/dark/settings previews
+├── scripts/                    # Zero-dep Python traffic collector archiving to `traffic-data` branch
 ├── vite.config.ts              # Vite build with single-file HTML/JS/CSS/WebP inlining
 ├── src/                        # SolidJS + TypeScript + Tailwind CSS v4 frontend
 │   ├── App.tsx                 # Zero-IPC cold bootstrap, search orchestration & Tauri listeners
