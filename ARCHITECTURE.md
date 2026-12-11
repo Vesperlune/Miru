@@ -28,7 +28,7 @@ miru/
 │   │   └── format.ts           # Highlight span slicing & size/date formatters
 │   └── styles/main.css         # Liquid glass & modern color-mix styling
 └── src-tauri/                  # Rust backend + Tauri v2 host + Windows native subsystems
-    ├── windows/hooks.nsi       # NSIS post-install migration & pre-uninstall cleanup hooks
+    ├── windows/hooks.nsi       # NSIS pre-uninstall cleanup hooks (stops/removes service & autostart)
     └── src/
         ├── main.rs             # CLI flag dispatch (--service, --bench-startup, --bench-ntfs, GUI)
         ├── lib.rs              # Composition root: Tauri builder, tray, hotkey & low-I/O warmup

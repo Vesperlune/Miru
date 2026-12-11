@@ -12,7 +12,7 @@
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?style=flat-square&logo=windows11&logoColor=white" alt="Windows 10/11 x64" />
     <img src="https://img.shields.io/badge/Core-Rust%20%2B%20Tauri%20v2-F74C00?style=flat-square&logo=rust&logoColor=white" alt="Rust + Tauri v2" />
     <img src="https://img.shields.io/badge/UI-SolidJS%20%2B%20Tailwind%20v4-2C4F7C?style=flat-square&logo=solid&logoColor=white" alt="SolidJS + Tailwind CSS v4" />
-    <img src="https://img.shields.io/badge/Setup-1.77%20MB%20%7C%20Exe%204.91%20MB-2563EB?style=flat-square" alt="Tiny Binary" />
+    <img src="https://img.shields.io/badge/Setup-2.77%20MB%20%7C%20Exe%2011.51%20MB-2563EB?style=flat-square" alt="Tiny Binary" />
     <img src="https://img.shields.io/badge/Idle%20RAM-~1.5%20MB-16A34A?style=flat-square" alt="Low Idle RAM" />
     <a href="https://github.com/Vesperlune/Miru/releases"><img src="https://img.shields.io/github/downloads/Vesperlune/Miru/total?style=flat-square&color=16A34A&label=Downloads" alt="Downloads" /></a>
     <a href="https://github.com/Vesperlune/Miru/tree/traffic-data"><img src="https://img.shields.io/endpoint?style=flat-square&url=https://raw.githubusercontent.com/Vesperlune/Miru/traffic-data/badges/clones.json" alt="Git Clones" /></a>
@@ -43,7 +43,7 @@
 
 | 能力维度 | 说明 |
 | :--- | :--- |
-| ⚡ **极快冷启动 & 极低占用** | 无 Electron 运行时，单文件安装包仅 **1.77 MB**（主程序 **4.91 MB**）。通过零延迟任务计划登录自启，纯 Rust 托盘常驻约 **1–3 MB**；采用单 HTML 内联打包、零 IPC 初始化注入、64 图标内存缓存与三段式两阶挂起/销毁生命周期，闲置回收后冷唤醒依然跟手流畅。 |
+| ⚡ **极快冷启动 & 极低占用** | 无 Electron 运行时，单文件安装包仅 **2.77 MB**（主程序 **11.51 MB**）。通过零延迟任务计划登录自启，纯 Rust 托盘常驻约 **1–3 MB**；采用单 HTML 内联打包、零 IPC 初始化注入、64 图标内存缓存与三段式两阶挂起/销毁生命周期，闲置回收后冷唤醒依然跟手流畅。 |
 | 🧭 **6 层全量应用发现** | 一次扫描覆盖 `SHELL:AppsFolder`（UWP / Store / 系统应用）、个人与公共开始菜单 `.lnk`、桌面快捷方式、注册表 `App Paths` 与 `Uninstall`（含 `WOW6432Node`）、Windows `ms-settings:` 系统工具及自定义目录，自动去重、提取清晰图标并过滤卸载项与安装残片。 |
 | 🔤 **多音字拼音 & 防误触交互** | 支持全拼、首字母缩写（`wx` → `微信`、`jsq` → `计算器`、`vsc` → `Visual Studio Code`）及中英混合模糊匹配，结合指数衰减 **Frecency + 查询词亲和度**排序。搜索后固定优先聚焦首项、不受鼠标悬停抢焦，**单击选中 / 双击或 `Enter` 启动**，避免误触打开。 |
 | 📂 **内置 NTFS MFT / USN 秒搜** | 内置受保护的本地轻量索引服务 `MiruIndexSvc`（复用主程序 `--service`），直接读取 `$MFT` 与 `$UsnJrnl` 增量日志并压缩为内存 Arena，支持毫秒级多关键词、`*.pdf`、`ext:`、时间、大小及文件名拼音检索；也可在设置中一键切换为**外接 Everything 1.4 / 1.5a IPC**。 |
@@ -161,7 +161,7 @@ miru/
 │   ├── components/          # SearchInput / MiruCompanion / AppGrid / FileList / settings/
 │   └── lib/                 # ipc / config / appearance / layout / keyboard / format
 └── src-tauri/               # Rust 后端 + Tauri v2 + Windows 原生子系统
-    ├── windows/hooks.nsi    # NSIS 安装迁移自启与卸载清理服务钩子
+    ├── windows/hooks.nsi    # NSIS 卸载清理服务与自启项钩子
     └── src/
         ├── lifecycle/       # 预创建窗口、背板采色与两阶挂起/回收策略
         ├── apps/            # 6 层应用扫描、去重、PE 校验、图标提取与目录监听

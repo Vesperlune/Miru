@@ -12,7 +12,7 @@
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6?style=flat-square&logo=windows11&logoColor=white" alt="Windows 10/11 x64" />
     <img src="https://img.shields.io/badge/Core-Rust%20%2B%20Tauri%20v2-F74C00?style=flat-square&logo=rust&logoColor=white" alt="Rust + Tauri v2" />
     <img src="https://img.shields.io/badge/UI-SolidJS%20%2B%20Tailwind%20v4-2C4F7C?style=flat-square&logo=solid&logoColor=white" alt="SolidJS + Tailwind CSS v4" />
-    <img src="https://img.shields.io/badge/Installer-1.77%20MB%20%7C%20Exe%204.91%20MB-2563EB?style=flat-square" alt="Compact Size" />
+    <img src="https://img.shields.io/badge/Installer-2.77%20MB%20%7C%20Exe%2011.51%20MB-2563EB?style=flat-square" alt="Compact Size" />
     <img src="https://img.shields.io/badge/Idle%20RAM-~1.5%20MB-16A34A?style=flat-square" alt="Minimal Idle RAM" />
     <a href="https://github.com/Vesperlune/Miru/releases"><img src="https://img.shields.io/github/downloads/Vesperlune/Miru/total?style=flat-square&color=16A34A&label=Downloads" alt="Downloads" /></a>
     <a href="https://github.com/Vesperlune/Miru/tree/traffic-data"><img src="https://img.shields.io/endpoint?style=flat-square&url=https://raw.githubusercontent.com/Vesperlune/Miru/traffic-data/badges/clones.json" alt="Git Clones" /></a>
@@ -43,7 +43,7 @@
 
 | Area | Details |
 | :--- | :--- |
-| ⚡ **Tiny Footprint & Fast Wake** | No Electron or Node runtime — NSIS installer is **1.77 MB** (`miru.exe` is **4.91 MB**). Boots cleanly via zero-delay Task Scheduler `LogonTrigger` into a pure-Rust tray daemon (~1–3 MB), and wakes cold from idle with a single-file inlined UI bundle, zero-IPC `initialization_script` hydration, 64-icon RAM cache, and pre-sized/pre-positioned WebView2 creation. |
+| ⚡ **Tiny Footprint & Fast Wake** | No Electron or Node runtime — NSIS installer is **2.77 MB** (`miru.exe` is **11.51 MB**). Boots cleanly via zero-delay Task Scheduler `LogonTrigger` into a pure-Rust tray daemon (~1–3 MB), and wakes cold from idle with a single-file inlined UI bundle, zero-IPC `initialization_script` hydration, 64-icon RAM cache, and pre-sized/pre-positioned WebView2 creation. |
 | 🧭 **6-Layer App Discovery** | Indexes `SHELL:AppsFolder` (UWP / Store apps), User & Common Start Menu shortcuts, Desktop items, Registry `App Paths` & `Uninstall` keys (`HKLM`/`HKCU`/`WOW6432Node`), built-in `ms-settings:` pages, and custom directories with smart deduplication and icon extraction. |
 | 🔤 **Chinese Pinyin + Fuzzy + Frecency** | Multi-pronunciation Pinyin DP (`wx` → `微信`, `jsq` → `计算器`, `vsc` → `Visual Studio Code`) paired with `nucleo-matcher` and exponential-decay frecency + query affinity. Search results lock focus onto item #1 without hover-stealing (single-click selects; double-click or `Enter` launches). |
 | 📂 **Built-in NTFS MFT/USN Search** | Optional thin Windows Service (`MiruIndexSvc` over an SDDL-secured local Named Pipe) enumerates `$MFT` and streams `$UsnJrnl` deltas into a compact memory Arena with binary snapshot persistence and SIMD/Rayon search — or switch cleanly to **external Everything 1.4/1.5a IPC**. |
