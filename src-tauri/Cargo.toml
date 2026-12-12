@@ -1,6 +1,6 @@
 [package]
 name = "miru"
-version = "0.1.1"
+version = "0.1.2"
 description = "Lightweight Windows app launcher and built-in NTFS MFT/USN file search"
 authors = ["Miru"]
 license = "MIT"

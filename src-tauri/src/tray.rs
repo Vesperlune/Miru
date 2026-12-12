@@ -7,7 +7,7 @@ use tauri::menu::{
     CheckMenuItem, CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder, PredefinedMenuItem,
 };
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, Wry};
+use tauri::{AppHandle, Emitter, Manager, Wry};
 
 static TRAY_AUTOSTART_ITEM: OnceLock<Mutex<Option<CheckMenuItem<Wry>>>> = OnceLock::new();
 
@@ -89,14 +89,27 @@ pub fn setup_tray(app: &AppHandle) -> Result<(), String> {
             }
             "tray_autostart" => {
                 let state = app.state::<AppState>();
-                let new_val = !state.config.read().unwrap().autostart;
-                if let Ok(mode) = autostart::set_autostart_enabled(new_val) {
-                    let effective = mode != autostart::AutostartMode::Disabled;
-                    let mut cfg = state.config.write().unwrap();
-                    cfg.autostart = effective;
-                    let _ = save_config(&cfg);
-                    let _ = autostart_item_clone.set_checked(effective);
-                }
+                let old_val = state.config.read().unwrap().autostart;
+                let new_val = !old_val;
+                let app_handle = app.clone();
+                let item_clone = autostart_item_clone.clone();
+                std::thread::spawn(move || match autostart::set_autostart_enabled(new_val) {
+                    Ok(mode) => {
+                        let effective = mode != autostart::AutostartMode::Disabled;
+                        let updated_cfg = {
+                            let st = app_handle.state::<AppState>();
+                            let mut cfg = st.config.write().unwrap();
+                            cfg.autostart = effective;
+                            let _ = save_config(&cfg);
+                            cfg.clone()
+                        };
+                        let _ = item_clone.set_checked(effective);
+                        let _ = app_handle.emit("miru:config-updated", updated_cfg);
+                    }
+                    Err(_) => {
+                        let _ = item_clone.set_checked(old_val);
+                    }
+                });
             }
             "tray_quit" => {
                 app.exit(0);

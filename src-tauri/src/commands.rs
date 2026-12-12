@@ -33,7 +33,9 @@ pub fn save_settings(
 ) -> Result<BootstrapInfo, String> {
     let old_cfg = state.config.read().unwrap().clone();
 
-    if new_config.autostart != old_cfg.autostart {
+    if new_config.autostart != old_cfg.autostart
+        || (new_config.autostart && !autostart::is_autostart_enabled())
+    {
         let mode = autostart::set_autostart_enabled(new_config.autostart)?;
         let effective = mode != autostart::AutostartMode::Disabled;
         new_config.autostart = effective;

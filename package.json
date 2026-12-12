@@ -1,7 +1,7 @@
 {
   "name": "miru",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Lightweight Windows app launcher and built-in NTFS MFT/USN file search",
   "license": "MIT",
   "type": "module",

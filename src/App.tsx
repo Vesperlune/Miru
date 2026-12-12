@@ -186,6 +186,7 @@ export function App() {
 
     let unlistenShown: (() => void) | undefined;
     let unlistenSettings: (() => void) | undefined;
+    let unlistenConfigUpdated: (() => void) | undefined;
     let unlistenBackdropOffset: (() => void) | undefined;
     let unlistenBackdropUpdated: (() => void) | undefined;
 
@@ -213,6 +214,13 @@ export function App() {
       unlistenSettings = fn;
     });
 
+    listen<AppConfig>("miru:config-updated", (ev) => {
+      setConfig(ev.payload);
+      applyAppearanceToDocument(ev.payload);
+    }).then((fn) => {
+      unlistenConfigUpdated = fn;
+    });
+
     listen<BackdropOffsetPayload>("miru:backdrop-offset", (ev) => {
       backdrop.setOffset(ev.payload.x, ev.payload.y);
     }).then((fn) => {
@@ -233,6 +241,7 @@ export function App() {
       if (toastTimer) window.clearTimeout(toastTimer);
       unlistenShown?.();
       unlistenSettings?.();
+      unlistenConfigUpdated?.();
       unlistenBackdropOffset?.();
       unlistenBackdropUpdated?.();
     });
@@ -502,6 +511,10 @@ export function App() {
     onStartEverything: () => void startEverything(),
   });
 
+  const openSettings = () => {
+    void loadBootstrap().finally(() => setShowSettings(true));
+  };
+
   const hasFilesContent = createMemo(() =>
     hasFilesPanelContent({
       showingFilesPanel: showingFilesPanel(),
@@ -589,11 +602,10 @@ export function App() {
           onInput={handleInput}
           onToggleMode={toggleMode}
           onToggleSettings={() => {
-            const next = !showSettings();
-            if (!next) {
+            if (showSettings()) {
               closeSettingsAndFocus();
             } else {
-              setShowSettings(true);
+              openSettings();
             }
           }}
           onCompositionStart={() => setIsComposing(true)}
@@ -725,7 +737,7 @@ export function App() {
                     onStartEverything={() => void startEverything()}
                     onInstallNtfsService={() => void installNtfsServiceFlow()}
                     onUseExternalEverything={() => void switchToExternalEverything()}
-                    onOpenSettings={() => setShowSettings(true)}
+                    onOpenSettings={openSettings}
                   />
                 </Show>
               </div>

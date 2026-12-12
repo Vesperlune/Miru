@@ -19,8 +19,8 @@ pub use state::{refresh_apps_index, AppState};
 
 use crate::apps::index_snapshot_age;
 use crate::apps::watcher::start_directory_watcher;
-use crate::autostart::{query_autostart_mode, AutostartMode};
-use crate::config::load_config;
+use crate::autostart::{reconcile_autostart_on_startup, AutostartMode};
+use crate::config::{load_config, save_config};
 use crate::hotkey::HotkeyController;
 use crate::lifecycle::{
     compact_process_tree_working_sets, lower_current_thread_io_priority, show_or_create_window,
@@ -30,7 +30,7 @@ use crate::protocol::handle_miruicon_request;
 use crate::search::frecency::FrecencyStore;
 use std::sync::{mpsc, Arc, RwLock};
 use std::time::Duration;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 pub fn run_app(is_autostart: bool) {
     let cfg = load_config();
@@ -126,12 +126,27 @@ pub fn run_app(is_autostart: bool) {
             std::thread::Builder::new()
                 .name("miru-bg-index".to_string())
                 .spawn(move || {
-                    let actual_mode = query_autostart_mode();
-                    {
+                    let desired_autostart = {
                         let st = bg_handle.state::<AppState>();
-                        let effective = actual_mode != AutostartMode::Disabled;
-                        st.config.write().unwrap().autostart = effective;
-                        tray::sync_autostart_menu_item(effective);
+                        let val = st.config.read().unwrap().autostart;
+                        val
+                    };
+                    let actual_mode = reconcile_autostart_on_startup(desired_autostart);
+                    let effective = actual_mode != AutostartMode::Disabled;
+                    let updated_cfg = {
+                        let st = bg_handle.state::<AppState>();
+                        let mut cfg = st.config.write().unwrap();
+                        if cfg.autostart != effective {
+                            cfg.autostart = effective;
+                            let _ = save_config(&cfg);
+                            Some(cfg.clone())
+                        } else {
+                            None
+                        }
+                    };
+                    tray::sync_autostart_menu_item(effective);
+                    if let Some(cfg_snapshot) = updated_cfg {
+                        let _ = bg_handle.emit("miru:config-updated", cfg_snapshot);
                     }
 
                     if is_autostart {

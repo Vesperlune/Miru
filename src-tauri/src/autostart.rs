@@ -28,6 +28,139 @@ fn xml_escape(raw: &str) -> String {
     out
 }
 
+pub fn xml_unescape(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut rest = raw;
+    while let Some(amp_idx) = rest.find('&') {
+        out.push_str(&rest[..amp_idx]);
+        let after = &rest[amp_idx..];
+        if let Some(stripped) = after.strip_prefix("&amp;") {
+            out.push('&');
+            rest = stripped;
+        } else if let Some(stripped) = after.strip_prefix("&lt;") {
+            out.push('<');
+            rest = stripped;
+        } else if let Some(stripped) = after.strip_prefix("&gt;") {
+            out.push('>');
+            rest = stripped;
+        } else if let Some(stripped) = after.strip_prefix("&quot;") {
+            out.push('"');
+            rest = stripped;
+        } else if let Some(stripped) = after.strip_prefix("&apos;") {
+            out.push('\'');
+            rest = stripped;
+        } else {
+            out.push('&');
+            rest = &after[1..];
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+pub fn extract_xml_command(xml: &str) -> Option<String> {
+    let lower = xml.to_ascii_lowercase();
+    let start_tag = lower.find("<command>")?;
+    let content_start = start_tag + "<command>".len();
+    let rel_end = lower[content_start..].find("</command>")?;
+    let raw = xml[content_start..content_start + rel_end].trim();
+    Some(xml_unescape(raw))
+}
+
+pub fn extract_exe_from_command(cmd: &str) -> String {
+    let trimmed = cmd.trim();
+    if let Some(after_open) = trimmed.strip_prefix('"') {
+        if let Some(close_idx) = after_open.find('"') {
+            return after_open[..close_idx].trim().to_string();
+        }
+        return after_open.trim().to_string();
+    }
+    let without_args = match trimmed.find(" --") {
+        Some(idx) => &trimmed[..idx],
+        None => trimmed,
+    };
+    without_args.trim().trim_matches('"').trim().to_string()
+}
+
+pub fn normalize_windows_path(raw: &str) -> String {
+    let trimmed = raw.trim().trim_matches('"').trim();
+    let stripped = trimmed.strip_prefix(r"\\?\").unwrap_or(trimmed);
+    stripped.replace('/', r"\").to_lowercase()
+}
+
+pub fn windows_paths_equal(a: &str, b: &str) -> bool {
+    let na = normalize_windows_path(a);
+    let nb = normalize_windows_path(b);
+    !na.is_empty() && na == nb
+}
+
+pub fn is_startup_approved_bytes(bytes: Option<&[u8]>) -> bool {
+    match bytes {
+        Some(b) if !b.is_empty() => (b[0] & 1) == 0,
+        _ => true,
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaskInspection {
+    EnabledCurrent,
+    EnabledStale,
+    DisabledInOs,
+    Missing,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RegistryRunInspection {
+    EnabledCurrent,
+    EnabledStale,
+    DisabledInOs,
+    Missing,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReconcileAction {
+    KeepScheduledTask { clean_registry: bool },
+    KeepRegistryRun,
+    RespectOsDisabled,
+    RepairToCurrentExe,
+    ReportCurrent(AutostartMode),
+}
+
+pub fn decide_startup_reconcile(
+    desired_enabled: bool,
+    task: TaskInspection,
+    reg: RegistryRunInspection,
+) -> ReconcileAction {
+    if !desired_enabled {
+        return if task == TaskInspection::EnabledCurrent {
+            ReconcileAction::ReportCurrent(AutostartMode::ScheduledTask)
+        } else if reg == RegistryRunInspection::EnabledCurrent {
+            ReconcileAction::ReportCurrent(AutostartMode::RegistryRun)
+        } else {
+            ReconcileAction::ReportCurrent(AutostartMode::Disabled)
+        };
+    }
+
+    if task == TaskInspection::EnabledCurrent {
+        return ReconcileAction::KeepScheduledTask {
+            clean_registry: reg != RegistryRunInspection::Missing,
+        };
+    }
+    if task == TaskInspection::DisabledInOs && reg != RegistryRunInspection::EnabledCurrent {
+        return ReconcileAction::RespectOsDisabled;
+    }
+    if task == TaskInspection::Missing && reg == RegistryRunInspection::DisabledInOs {
+        return ReconcileAction::RespectOsDisabled;
+    }
+    if task == TaskInspection::EnabledStale {
+        return ReconcileAction::RepairToCurrentExe;
+    }
+    if reg == RegistryRunInspection::EnabledCurrent {
+        return ReconcileAction::KeepRegistryRun;
+    }
+    ReconcileAction::RepairToCurrentExe
+}
+
 pub fn build_autostart_task_xml(
     user_sid: &str,
     exe_path: &str,
@@ -35,7 +168,15 @@ pub fn build_autostart_task_xml(
     priority: u8,
 ) -> String {
     let sid_esc = xml_escape(user_sid);
-    let exe_esc = xml_escape(exe_path);
+    let exe_trimmed = exe_path.trim();
+    let cmd_quoted = if exe_trimmed.chars().any(char::is_whitespace)
+        && !(exe_trimmed.starts_with('"') && exe_trimmed.ends_with('"') && exe_trimmed.len() >= 2)
+    {
+        format!("\"{exe_trimmed}\"")
+    } else {
+        exe_trimmed.to_string()
+    };
+    let exe_esc = xml_escape(&cmd_quoted);
     let dir_esc = xml_escape(work_dir);
     format!(
         r#"<?xml version="1.0" encoding="UTF-16"?>
@@ -47,7 +188,6 @@ pub fn build_autostart_task_xml(
   <Triggers>
     <LogonTrigger>
       <Enabled>true</Enabled>
-      <UserId>{sid_esc}</UserId>
     </LogonTrigger>
   </Triggers>
   <Principals>
@@ -107,7 +247,7 @@ mod imp {
     };
     use windows::Win32::System::Registry::{
         RegCloseKey, RegDeleteValueW, RegOpenKeyExW, RegQueryValueExW, RegSetValueExW, HKEY,
-        HKEY_CURRENT_USER, KEY_READ, KEY_WRITE, REG_SZ,
+        HKEY_CURRENT_USER, KEY_READ, KEY_WRITE, REG_BINARY, REG_EXPAND_SZ, REG_SZ, REG_VALUE_TYPE,
     };
     use windows::Win32::System::TaskScheduler::{
         ITaskFolder, ITaskService, TaskScheduler, TASK_CREATE_OR_UPDATE,
@@ -121,6 +261,8 @@ mod imp {
     use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
 
     const RUN_SUBKEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+    const STARTUP_APPROVED_RUN_SUBKEY: &str =
+        r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
     const VALUE_NAME: &str = "Miru";
 
     struct HandleGuard(HANDLE);
@@ -243,14 +385,26 @@ mod imp {
         })
     }
 
-    fn is_scheduled_task_enabled(user_sid: &str) -> bool {
+    fn inspect_scheduled_task(user_sid: &str, expected_exe: &Path) -> TaskInspection {
         let task_name = task_name_for_sid(user_sid);
         with_root_task_folder(|folder| unsafe {
             let task = folder.GetTask(&BSTR::from(&task_name))?;
             let enabled = task.Enabled()?;
-            Ok(enabled.0 != 0)
+            if enabled.0 == 0 {
+                return Ok(TaskInspection::DisabledInOs);
+            }
+            let xml = task.Xml().map(|b| b.to_string()).unwrap_or_default();
+            let expected_str = expected_exe.to_string_lossy();
+            let matches = extract_xml_command(&xml)
+                .map(|cmd| extract_exe_from_command(&cmd))
+                .is_some_and(|exe| windows_paths_equal(&exe, &expected_str));
+            Ok(if matches {
+                TaskInspection::EnabledCurrent
+            } else {
+                TaskInspection::EnabledStale
+            })
         })
-        .unwrap_or(false)
+        .unwrap_or(TaskInspection::Missing)
     }
 
     fn delete_scheduled_task(user_sid: &str) -> Result<(), windows::core::Error> {
@@ -265,7 +419,7 @@ mod imp {
         }
     }
 
-    fn has_registry_run_value() -> bool {
+    fn read_registry_run_value() -> Option<String> {
         unsafe {
             let subkey = HSTRING::from(RUN_SUBKEY);
             let value_name = HSTRING::from(VALUE_NAME);
@@ -278,12 +432,125 @@ mod imp {
                 &mut hkey,
             ) != ERROR_SUCCESS
             {
-                return false;
+                return None;
             }
-            let status =
-                RegQueryValueExW(hkey, PCWSTR(value_name.as_ptr()), None, None, None, None);
+            let mut reg_type = REG_VALUE_TYPE::default();
+            let mut byte_len = 0u32;
+            let status = RegQueryValueExW(
+                hkey,
+                PCWSTR(value_name.as_ptr()),
+                None,
+                Some(&mut reg_type),
+                None,
+                Some(&mut byte_len),
+            );
+            if status != ERROR_SUCCESS
+                || byte_len == 0
+                || (reg_type != REG_SZ && reg_type != REG_EXPAND_SZ)
+            {
+                let _ = RegCloseKey(hkey);
+                return None;
+            }
+            let wide_len = (byte_len as usize).div_ceil(2);
+            let mut wide = vec![0u16; wide_len];
+            let mut buf_bytes = (wide.len() * std::mem::size_of::<u16>()) as u32;
+            let status2 = RegQueryValueExW(
+                hkey,
+                PCWSTR(value_name.as_ptr()),
+                None,
+                Some(&mut reg_type),
+                Some(wide.as_mut_ptr() as *mut u8),
+                Some(&mut buf_bytes),
+            );
             let _ = RegCloseKey(hkey);
-            status == ERROR_SUCCESS
+            if status2 != ERROR_SUCCESS {
+                return None;
+            }
+            let actual_u16s = (buf_bytes as usize / 2).min(wide.len());
+            let slice = &wide[..actual_u16s];
+            let end = slice.iter().position(|&c| c == 0).unwrap_or(slice.len());
+            String::from_utf16(&slice[..end]).ok()
+        }
+    }
+
+    fn is_registry_run_approved() -> bool {
+        unsafe {
+            let subkey = HSTRING::from(STARTUP_APPROVED_RUN_SUBKEY);
+            let value_name = HSTRING::from(VALUE_NAME);
+            let mut hkey = HKEY::default();
+            if RegOpenKeyExW(
+                HKEY_CURRENT_USER,
+                PCWSTR(subkey.as_ptr()),
+                None,
+                KEY_READ,
+                &mut hkey,
+            ) != ERROR_SUCCESS
+            {
+                return true;
+            }
+            let mut reg_type = REG_VALUE_TYPE::default();
+            let mut buf = [0u8; 32];
+            let mut buf_len = buf.len() as u32;
+            let status = RegQueryValueExW(
+                hkey,
+                PCWSTR(value_name.as_ptr()),
+                None,
+                Some(&mut reg_type),
+                Some(buf.as_mut_ptr()),
+                Some(&mut buf_len),
+            );
+            let _ = RegCloseKey(hkey);
+            if status != ERROR_SUCCESS || reg_type != REG_BINARY || buf_len == 0 {
+                return true;
+            }
+            let len = (buf_len as usize).min(buf.len());
+            is_startup_approved_bytes(Some(&buf[..len]))
+        }
+    }
+
+    fn ensure_registry_run_approved() {
+        if is_registry_run_approved() {
+            return;
+        }
+        unsafe {
+            let subkey = HSTRING::from(STARTUP_APPROVED_RUN_SUBKEY);
+            let value_name = HSTRING::from(VALUE_NAME);
+            let mut hkey = HKEY::default();
+            if RegOpenKeyExW(
+                HKEY_CURRENT_USER,
+                PCWSTR(subkey.as_ptr()),
+                None,
+                KEY_WRITE,
+                &mut hkey,
+            ) != ERROR_SUCCESS
+            {
+                return;
+            }
+            let approved: [u8; 12] = [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            let _ = RegSetValueExW(
+                hkey,
+                PCWSTR(value_name.as_ptr()),
+                None,
+                REG_BINARY,
+                Some(&approved),
+            );
+            let _ = RegCloseKey(hkey);
+        }
+    }
+
+    fn inspect_registry_run(expected_exe: &Path) -> RegistryRunInspection {
+        let Some(cmd) = read_registry_run_value() else {
+            return RegistryRunInspection::Missing;
+        };
+        if !is_registry_run_approved() {
+            return RegistryRunInspection::DisabledInOs;
+        }
+        let expected_str = expected_exe.to_string_lossy();
+        let exe = extract_exe_from_command(&cmd);
+        if windows_paths_equal(&exe, &expected_str) {
+            RegistryRunInspection::EnabledCurrent
+        } else {
+            RegistryRunInspection::EnabledStale
         }
     }
 
@@ -314,6 +581,7 @@ mod imp {
             if err != ERROR_SUCCESS {
                 Err(format!("写入开机启动项失败: {:?}", err))
             } else {
+                ensure_registry_run_approved();
                 Ok(())
             }
         }
@@ -419,15 +687,45 @@ mod imp {
     }
 
     pub fn query_autostart_mode() -> AutostartMode {
-        if let Some(sid) = current_user_sid() {
-            if is_scheduled_task_enabled(&sid) {
+        let exe = std::env::current_exe().ok();
+        if let (Some(sid), Some(exe_path)) = (current_user_sid(), exe.as_deref()) {
+            if inspect_scheduled_task(&sid, exe_path) == TaskInspection::EnabledCurrent {
                 return AutostartMode::ScheduledTask;
             }
         }
-        if has_registry_run_value() {
-            AutostartMode::RegistryRun
-        } else {
-            AutostartMode::Disabled
+        if let Some(exe_path) = exe.as_deref() {
+            if inspect_registry_run(exe_path) == RegistryRunInspection::EnabledCurrent {
+                return AutostartMode::RegistryRun;
+            }
+        }
+        AutostartMode::Disabled
+    }
+
+    pub fn reconcile_autostart_on_startup(desired_enabled: bool) -> AutostartMode {
+        if cfg!(debug_assertions) {
+            return query_autostart_mode();
+        }
+        let Ok(exe) = std::env::current_exe() else {
+            return query_autostart_mode();
+        };
+        let task = current_user_sid()
+            .map(|sid| inspect_scheduled_task(&sid, &exe))
+            .unwrap_or(TaskInspection::Missing);
+        let reg = inspect_registry_run(&exe);
+
+        match decide_startup_reconcile(desired_enabled, task, reg) {
+            ReconcileAction::KeepScheduledTask { clean_registry } => {
+                if clean_registry {
+                    let _ = delete_registry_run_value();
+                }
+                AutostartMode::ScheduledTask
+            }
+            ReconcileAction::KeepRegistryRun => AutostartMode::RegistryRun,
+            ReconcileAction::RespectOsDisabled => AutostartMode::Disabled,
+            ReconcileAction::RepairToCurrentExe => {
+                enable_autostart_inner(false).unwrap_or_else(|_| query_autostart_mode())
+            }
+            ReconcileAction::ReportCurrent(mode) => mode,
         }
     }
 
@@ -493,6 +791,9 @@ mod imp {
     pub fn query_autostart_mode() -> AutostartMode {
         AutostartMode::Disabled
     }
+    pub fn reconcile_autostart_on_startup(_desired_enabled: bool) -> AutostartMode {
+        AutostartMode::Disabled
+    }
     pub fn is_autostart_enabled() -> bool {
         false
     }
@@ -512,7 +813,8 @@ mod imp {
 
 pub use imp::{
     cli_migrate_autostart_silent, cli_register_autostart_elevated, cli_unregister_autostart,
-    is_autostart_enabled, query_autostart_mode, set_autostart_enabled,
+    is_autostart_enabled, query_autostart_mode, reconcile_autostart_on_startup,
+    set_autostart_enabled,
 };
 
 #[cfg(test)]
@@ -527,16 +829,180 @@ mod tests {
             r"C:\Program Files\Miru & Tools",
             4,
         );
-        assert!(xml.contains("<LogonTrigger>"));
+        let triggers_start = xml.find("<Triggers>").unwrap();
+        let triggers_end = xml.find("</Triggers>").unwrap();
+        let triggers_block = &xml[triggers_start..triggers_end];
+        assert!(triggers_block.contains("<LogonTrigger>"));
+        assert!(!triggers_block.contains("<UserId>"));
+
+        let principals_start = xml.find("<Principals>").unwrap();
+        let principals_end = xml.find("</Principals>").unwrap();
+        let principals_block = &xml[principals_start..principals_end];
+        assert!(principals_block.contains("<UserId>S-1-5-21-1001</UserId>"));
+        assert!(principals_block.contains("<LogonType>InteractiveToken</LogonType>"));
+        assert!(principals_block.contains("<RunLevel>LeastPrivilege</RunLevel>"));
+
         assert!(!xml.contains("<Delay>"));
-        assert!(xml.contains("<UserId>S-1-5-21-1001</UserId>"));
-        assert!(xml.contains("<LogonType>InteractiveToken</LogonType>"));
-        assert!(xml.contains("<RunLevel>LeastPrivilege</RunLevel>"));
         assert!(xml.contains("<DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>"));
         assert!(xml.contains("<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>"));
         assert!(xml.contains("<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>"));
         assert!(xml.contains("<Priority>4</Priority>"));
-        assert!(xml.contains("<Command>C:\\Program Files\\Miru &amp; Tools\\miru.exe</Command>"));
+        assert!(xml.contains(
+            "<Command>&quot;C:\\Program Files\\Miru &amp; Tools\\miru.exe&quot;</Command>"
+        ));
         assert!(xml.contains("<Arguments>--autostart</Arguments>"));
+
+        let unquoted_xml =
+            build_autostart_task_xml("S-1-5-21-1001", r"C:\Miru\miru.exe", r"C:\Miru", 5);
+        assert!(unquoted_xml.contains("<Command>C:\\Miru\\miru.exe</Command>"));
+    }
+
+    #[test]
+    fn extracts_xml_command_exe_and_normalizes_paths() {
+        let xml = r#"<Actions><Exec><Command>&quot;C:\Program Files\Miru &amp; Co\miru.exe&quot;</Command></Exec></Actions>"#;
+        let cmd = extract_xml_command(xml).unwrap();
+        assert_eq!(cmd, r#""C:\Program Files\Miru & Co\miru.exe""#);
+        assert_eq!(
+            extract_exe_from_command(&cmd),
+            r"C:\Program Files\Miru & Co\miru.exe"
+        );
+        assert_eq!(
+            extract_exe_from_command(
+                r#""C:\Users\Test\AppData\Local\Programs\Miru\miru.exe" --autostart"#
+            ),
+            r"C:\Users\Test\AppData\Local\Programs\Miru\miru.exe"
+        );
+        assert_eq!(
+            extract_exe_from_command(r"C:\Miru\miru.exe --autostart"),
+            r"C:\Miru\miru.exe"
+        );
+        assert!(windows_paths_equal(
+            r"\\?\C:/Users/YOGA/AppData/Local/Programs/Miru/miru.exe",
+            r#""C:\Users\yoga\AppData\Local\Programs\Miru\Miru.exe""#
+        ));
+        assert!(!windows_paths_equal("", r"C:\Miru\miru.exe"));
+        assert!(!windows_paths_equal(
+            r"C:\Miru\old\miru.exe",
+            r"C:\Miru\miru.exe"
+        ));
+    }
+
+    #[test]
+    fn parses_startup_approved_bytes() {
+        assert!(is_startup_approved_bytes(None));
+        assert!(is_startup_approved_bytes(Some(&[])));
+        assert!(is_startup_approved_bytes(Some(&[
+            2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        ])));
+        assert!(is_startup_approved_bytes(Some(&[6, 0, 0, 0])));
+        assert!(!is_startup_approved_bytes(Some(&[
+            3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        ])));
+        assert!(!is_startup_approved_bytes(Some(&[1, 0, 0, 0])));
+    }
+
+    #[test]
+    fn decides_startup_reconcile_across_all_states() {
+        assert_eq!(
+            decide_startup_reconcile(
+                false,
+                TaskInspection::EnabledCurrent,
+                RegistryRunInspection::Missing
+            ),
+            ReconcileAction::ReportCurrent(AutostartMode::ScheduledTask)
+        );
+        assert_eq!(
+            decide_startup_reconcile(
+                false,
+                TaskInspection::Missing,
+                RegistryRunInspection::EnabledCurrent
+            ),
+            ReconcileAction::ReportCurrent(AutostartMode::RegistryRun)
+        );
+        assert_eq!(
+            decide_startup_reconcile(
+                false,
+                TaskInspection::EnabledStale,
+                RegistryRunInspection::EnabledStale
+            ),
+            ReconcileAction::ReportCurrent(AutostartMode::Disabled)
+        );
+
+        assert_eq!(
+            decide_startup_reconcile(
+                true,
+                TaskInspection::EnabledCurrent,
+                RegistryRunInspection::Missing
+            ),
+            ReconcileAction::KeepScheduledTask {
+                clean_registry: false
+            }
+        );
+        assert_eq!(
+            decide_startup_reconcile(
+                true,
+                TaskInspection::EnabledCurrent,
+                RegistryRunInspection::EnabledStale
+            ),
+            ReconcileAction::KeepScheduledTask {
+                clean_registry: true
+            }
+        );
+        assert_eq!(
+            decide_startup_reconcile(
+                true,
+                TaskInspection::DisabledInOs,
+                RegistryRunInspection::Missing
+            ),
+            ReconcileAction::RespectOsDisabled
+        );
+        assert_eq!(
+            decide_startup_reconcile(
+                true,
+                TaskInspection::Missing,
+                RegistryRunInspection::DisabledInOs
+            ),
+            ReconcileAction::RespectOsDisabled
+        );
+        assert_eq!(
+            decide_startup_reconcile(
+                true,
+                TaskInspection::DisabledInOs,
+                RegistryRunInspection::EnabledCurrent
+            ),
+            ReconcileAction::KeepRegistryRun
+        );
+        assert_eq!(
+            decide_startup_reconcile(
+                true,
+                TaskInspection::EnabledStale,
+                RegistryRunInspection::EnabledCurrent
+            ),
+            ReconcileAction::RepairToCurrentExe
+        );
+        assert_eq!(
+            decide_startup_reconcile(
+                true,
+                TaskInspection::Missing,
+                RegistryRunInspection::EnabledCurrent
+            ),
+            ReconcileAction::KeepRegistryRun
+        );
+        assert_eq!(
+            decide_startup_reconcile(
+                true,
+                TaskInspection::Missing,
+                RegistryRunInspection::EnabledStale
+            ),
+            ReconcileAction::RepairToCurrentExe
+        );
+        assert_eq!(
+            decide_startup_reconcile(
+                true,
+                TaskInspection::Missing,
+                RegistryRunInspection::Missing
+            ),
+            ReconcileAction::RepairToCurrentExe
+        );
     }
 }
