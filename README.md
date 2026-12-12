@@ -1,6 +1,6 @@
 # Vesperlune/Miru — Traffic & Download Archive
 
-> Automated daily archive bypassing GitHub's 14-day traffic retention window. Last updated: `2026-12-11T15:07:04Z`.
+> Automated daily archive bypassing GitHub's 14-day traffic retention window. Last updated: `2026-12-12T14:48:56Z`.
 
 [← Back to Code (`main`)](https://github.com/Vesperlune/Miru) · [Raw JSON](./data/traffic.json) · [Raw CSV](./data/history.csv)
 
@@ -8,16 +8,19 @@
 
 | Metric | Value |
 | :--- | ---: |
-| **Cumulative Clones** | **57** |
-| **Cumulative Views** | **81** |
-| **Release Asset Downloads** | **6** |
+| **Cumulative Clones** | **93** |
+| **Cumulative Views** | **123** |
+| **Release Asset Downloads** | **9** |
 | **Stars / Forks** | 1 / 0 |
-| **Tracked Window** | `2026-12-08` → `2026-12-11` (4 days) |
+| **Tracked Window** | `2026-12-08` → `2026-12-12` (5 days) |
 
 ## Release Asset Downloads
 
 | Tag | Asset | Downloads |
 | :--- | :--- | ---: |
+| `v0.1.2` | `Miru-portable-x64.exe` | 1 |
+| `v0.1.2` | `Miru_0.1.2_x64-setup.exe` | 1 |
+| `v0.1.2` | `SHA256SUMS.txt` | 1 |
 | `v0.1.1` | `Miru-portable-x64.exe` | 1 |
 | `v0.1.1` | `Miru_0.1.1_x64-setup.exe` | 1 |
 | `v0.1.1` | `SHA256SUMS.txt` | 1 |
@@ -29,7 +32,7 @@
 
 | Referrer | Views | Unique Visitors |
 | :--- | ---: | ---: |
-| `github.com` | 13 | 1 |
+| `github.com` | 20 | 1 |
 
 ## Daily History (Latest 30 Days)
 
@@ -37,7 +40,8 @@
 
 | Date (UTC) | Clones | Unique Cloners | Views | Unique Visitors | Downloads | Stars |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `2026-12-11` | 0 | 0 | 0 | 0 | 6 | 1 |
-| `2026-12-10` | 0 | 0 | 0 | 0 | 0 | 1 |
+| `2026-12-12` | 0 | 0 | 0 | 0 | 9 | 1 |
+| `2026-12-11` | 25 | 15 | 32 | 4 | 6 | 1 |
+| `2026-12-10` | 11 | 11 | 10 | 2 | 0 | 1 |
 | `2026-12-09` | 16 | 8 | 52 | 1 | 0 | 1 |
 | `2026-12-08` | 41 | 21 | 29 | 1 | 0 | 0 |
