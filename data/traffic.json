@@ -1,14 +1,14 @@
 {
   "repo": "Vesperlune/Miru",
   "created_date": "2026-12-08",
-  "updated_at": "2026-12-12T14:48:56Z",
+  "updated_at": "2026-12-13T13:29:04Z",
   "totals": {
     "clones": 93,
     "views": 123,
     "release_downloads": 9,
     "stars": 1,
     "forks": 0,
-    "days_tracked": 5,
+    "days_tracked": 6,
     "first_date": "2026-12-08"
   },
   "daily": {
@@ -49,6 +49,15 @@
       "forks": 0
     },
     "2026-12-12": {
+      "clones": 0,
+      "unique_cloners": 0,
+      "views": 0,
+      "unique_visitors": 0,
+      "release_downloads": 9,
+      "stars": 1,
+      "forks": 0
+    },
+    "2026-12-13": {
       "clones": 0,
       "unique_cloners": 0,
       "views": 0,
