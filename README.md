@@ -1,6 +1,6 @@
 # Vesperlune/Miru — Traffic & Download Archive
 
-> Automated daily archive bypassing GitHub's 14-day traffic retention window. Last updated: `2026-12-28T06:33:07Z`.
+> Automated daily archive bypassing GitHub's 14-day traffic retention window. Last updated: `2026-12-29T07:07:24Z`.
 
 [← Back to Code (`main`)](https://github.com/Vesperlune/Miru) · [Raw JSON](./data/traffic.json) · [Raw CSV](./data/history.csv)
 
@@ -8,21 +8,21 @@
 
 | Metric | Value |
 | :--- | ---: |
-| **Cumulative Clones** | **183** |
+| **Cumulative Clones** | **200** |
 | **Cumulative Views** | **190** |
-| **Release Asset Downloads** | **9** |
+| **Release Asset Downloads** | **20** |
 | **Stars / Forks** | 1 / 0 |
-| **Tracked Window** | `2026-12-08` → `2026-12-28` (21 days) |
+| **Tracked Window** | `2026-12-08` → `2026-12-29` (22 days) |
 
 ## Release Asset Downloads
 
 | Tag | Asset | Downloads |
 | :--- | :--- | ---: |
-| `v0.1.2` | `Miru-portable-x64.exe` | 1 |
-| `v0.1.2` | `Miru_0.1.2_x64-setup.exe` | 1 |
-| `v0.1.2` | `SHA256SUMS.txt` | 1 |
-| `v0.1.1` | `Miru-portable-x64.exe` | 1 |
-| `v0.1.1` | `Miru_0.1.1_x64-setup.exe` | 1 |
+| `v0.1.2` | `Miru-portable-x64.exe` | 4 |
+| `v0.1.2` | `Miru_0.1.2_x64-setup.exe` | 4 |
+| `v0.1.2` | `SHA256SUMS.txt` | 2 |
+| `v0.1.1` | `Miru-portable-x64.exe` | 3 |
+| `v0.1.1` | `Miru_0.1.1_x64-setup.exe` | 3 |
 | `v0.1.1` | `SHA256SUMS.txt` | 1 |
 | `v0.1.0` | `Miru-portable-x64.exe` | 1 |
 | `v0.1.0` | `Miru_0.1.0_x64-setup.exe` | 1 |
@@ -32,7 +32,7 @@
 
 | Referrer | Views | Unique Visitors |
 | :--- | ---: | ---: |
-| `github.com` | 8 | 1 |
+| `github.com` | 7 | 1 |
 
 ## Daily History (Latest 30 Days)
 
@@ -40,8 +40,9 @@
 
 | Date (UTC) | Clones | Unique Cloners | Views | Unique Visitors | Downloads | Stars |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `2026-12-28` | 0 | 0 | 0 | 0 | 9 | 1 |
-| `2026-12-27` | 0 | 0 | 0 | 0 | 9 | 1 |
+| `2026-12-29` | 0 | 0 | 0 | 0 | 20 | 1 |
+| `2026-12-28` | 13 | 8 | 0 | 0 | 9 | 1 |
+| `2026-12-27` | 4 | 4 | 0 | 0 | 9 | 1 |
 | `2026-12-26` | 4 | 4 | 0 | 0 | 9 | 1 |
 | `2026-12-25` | 2 | 2 | 1 | 1 | 9 | 1 |
 | `2026-12-24` | 3 | 3 | 4 | 1 | 9 | 1 |

@@ -1,14 +1,14 @@
 {
   "repo": "Vesperlune/Miru",
   "created_date": "2026-12-08",
-  "updated_at": "2026-12-28T06:33:07Z",
+  "updated_at": "2026-12-29T07:07:24Z",
   "totals": {
-    "clones": 183,
+    "clones": 200,
     "views": 190,
-    "release_downloads": 9,
+    "release_downloads": 20,
     "stars": 1,
     "forks": 0,
-    "days_tracked": 21,
+    "days_tracked": 22,
     "first_date": "2026-12-08"
   },
   "daily": {
@@ -184,8 +184,8 @@
       "forks": 0
     },
     "2026-12-27": {
-      "clones": 0,
-      "unique_cloners": 0,
+      "clones": 4,
+      "unique_cloners": 4,
       "views": 0,
       "unique_visitors": 0,
       "release_downloads": 9,
@@ -193,11 +193,20 @@
       "forks": 0
     },
     "2026-12-28": {
+      "clones": 13,
+      "unique_cloners": 8,
+      "views": 0,
+      "unique_visitors": 0,
+      "release_downloads": 9,
+      "stars": 1,
+      "forks": 0
+    },
+    "2026-12-29": {
       "clones": 0,
       "unique_cloners": 0,
       "views": 0,
       "unique_visitors": 0,
-      "release_downloads": 9,
+      "release_downloads": 20,
       "stars": 1,
       "forks": 0
     }
@@ -205,7 +214,7 @@
   "referrers_14d": [
     {
       "referrer": "github.com",
-      "count": 8,
+      "count": 7,
       "uniques": 1
     }
   ],
@@ -213,31 +222,31 @@
     {
       "tag": "v0.1.2",
       "name": "Miru-portable-x64.exe",
-      "downloads": 1,
+      "downloads": 4,
       "size_bytes": 12153856
     },
     {
       "tag": "v0.1.2",
       "name": "Miru_0.1.2_x64-setup.exe",
-      "downloads": 1,
+      "downloads": 4,
       "size_bytes": 2938733
     },
     {
       "tag": "v0.1.2",
       "name": "SHA256SUMS.txt",
-      "downloads": 1,
+      "downloads": 2,
       "size_bytes": 181
     },
     {
       "tag": "v0.1.1",
       "name": "Miru-portable-x64.exe",
-      "downloads": 1,
+      "downloads": 3,
       "size_bytes": 12131840
     },
     {
       "tag": "v0.1.1",
       "name": "Miru_0.1.1_x64-setup.exe",
-      "downloads": 1,
+      "downloads": 3,
       "size_bytes": 2930989
     },
     {
