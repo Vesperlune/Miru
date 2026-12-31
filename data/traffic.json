@@ -1,14 +1,14 @@
 {
   "repo": "Vesperlune/Miru",
   "created_date": "2026-12-08",
-  "updated_at": "2026-12-30T06:27:12Z",
+  "updated_at": "2026-12-31T06:21:49Z",
   "totals": {
     "clones": 202,
     "views": 190,
-    "release_downloads": 20,
+    "release_downloads": 24,
     "stars": 1,
     "forks": 0,
-    "days_tracked": 23,
+    "days_tracked": 24,
     "first_date": "2026-12-08"
   },
   "daily": {
@@ -218,6 +218,15 @@
       "release_downloads": 20,
       "stars": 1,
       "forks": 0
+    },
+    "2026-12-31": {
+      "clones": 0,
+      "unique_cloners": 0,
+      "views": 0,
+      "unique_visitors": 0,
+      "release_downloads": 24,
+      "stars": 1,
+      "forks": 0
     }
   },
   "referrers_14d": [
@@ -231,13 +240,13 @@
     {
       "tag": "v0.1.2",
       "name": "Miru-portable-x64.exe",
-      "downloads": 4,
+      "downloads": 5,
       "size_bytes": 12153856
     },
     {
       "tag": "v0.1.2",
       "name": "Miru_0.1.2_x64-setup.exe",
-      "downloads": 4,
+      "downloads": 5,
       "size_bytes": 2938733
     },
     {
@@ -249,13 +258,13 @@
     {
       "tag": "v0.1.1",
       "name": "Miru-portable-x64.exe",
-      "downloads": 3,
+      "downloads": 4,
       "size_bytes": 12131840
     },
     {
       "tag": "v0.1.1",
       "name": "Miru_0.1.1_x64-setup.exe",
-      "downloads": 3,
+      "downloads": 4,
       "size_bytes": 2930989
     },
     {
