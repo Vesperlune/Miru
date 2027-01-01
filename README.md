@@ -1,6 +1,6 @@
 # Vesperlune/Miru — Traffic & Download Archive
 
-> Automated daily archive bypassing GitHub's 14-day traffic retention window. Last updated: `2026-12-31T06:21:49Z`.
+> Automated daily archive bypassing GitHub's 14-day traffic retention window. Last updated: `2027-01-01T06:54:56Z`.
 
 [← Back to Code (`main`)](https://github.com/Vesperlune/Miru) · [Raw JSON](./data/traffic.json) · [Raw CSV](./data/history.csv)
 
@@ -8,11 +8,11 @@
 
 | Metric | Value |
 | :--- | ---: |
-| **Cumulative Clones** | **202** |
-| **Cumulative Views** | **190** |
+| **Cumulative Clones** | **211** |
+| **Cumulative Views** | **201** |
 | **Release Asset Downloads** | **24** |
 | **Stars / Forks** | 1 / 0 |
-| **Tracked Window** | `2026-12-08` → `2026-12-31` (24 days) |
+| **Tracked Window** | `2026-12-08` → `2027-01-01` (25 days) |
 
 ## Release Asset Downloads
 
@@ -40,8 +40,9 @@
 
 | Date (UTC) | Clones | Unique Cloners | Views | Unique Visitors | Downloads | Stars |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `2026-12-31` | 0 | 0 | 0 | 0 | 24 | 1 |
-| `2026-12-30` | 0 | 0 | 0 | 0 | 20 | 1 |
+| `2027-01-01` | 0 | 0 | 0 | 0 | 24 | 1 |
+| `2026-12-31` | 3 | 3 | 0 | 0 | 24 | 1 |
+| `2026-12-30` | 6 | 4 | 11 | 1 | 20 | 1 |
 | `2026-12-29` | 2 | 2 | 0 | 0 | 20 | 1 |
 | `2026-12-28` | 13 | 8 | 0 | 0 | 9 | 1 |
 | `2026-12-27` | 4 | 4 | 0 | 0 | 9 | 1 |
